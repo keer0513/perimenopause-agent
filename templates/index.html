@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+    .stat-card {
+        text-align: center;
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        transition: all 0.3s;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(139, 115, 85, 0.12);
+    }
+    .stat-card .num {
+        font-size: 1.8em;
+        font-weight: bold;
+        background: linear-gradient(135deg, #D4956A, #B87333);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .stat-card .label {
+        color: #A09080;
+        font-size: 0.9em;
+        margin-top: 4px;
+    }
+    .workflow-section {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 28px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        margin-bottom: 30px;
+    }
+    .workflow-section h2 {
+        color: #8B6914;
+        margin-bottom: 20px;
+        font-size: 1.15em;
+    }
+    .workflow-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        text-align: center;
+    }
+    @media (max-width: 768px) {
+        .workflow-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    .workflow-item {
+        padding: 14px 8px;
+        border-radius: 14px;
+        background: rgba(212, 149, 106, 0.06);
+        transition: all 0.3s;
+    }
+    .workflow-item:hover {
+        background: rgba(212, 149, 106, 0.12);
+        transform: translateY(-2px);
+    }
+    .workflow-item .step-circle {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #E8A87C, #D4956A);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+        font-weight: bold;
+        color: white;
+        font-size: 0.9em;
+    }
+    .workflow-item .step-name {
+        font-weight: 600;
+        font-size: 0.88em;
+        color: #5A4A3A;
+    }
+    .cat-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    .cat-card:hover {
+        border-color: rgba(212, 149, 106, 0.3);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(139, 115, 85, 0.12);
+    }
+    .cat-card .icon {
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+    .cat-card h3 {
+        color: #5A4A3A;
+        margin-bottom: 8px;
+        font-size: 1.05em;
+    }
+    .cat-card p {
+        color: #A09080;
+        font-size: 0.9em;
+        margin-bottom: 12px;
+    }
+    .section-heading {
+        color: #8B6914;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 头部统计 -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+    <div class="stat-card">
+        <div style="font-size: 2em;">📚</div>
+        <div class="num">{{ categories|length }}</div>
+        <div class="label">选题方向</div>
+    </div>
+    <div class="stat-card">
+        <div style="font-size: 2em;">📝</div>
+        <div class="num">{{ article_count }}</div>
+        <div class="label">已生成文章</div>
+    </div>
+    <div class="stat-card">
+        <div style="font-size: 2em;">🔍</div>
+        <div class="num">45+</div>
+        <div class="label">细分话题</div>
+    </div>
+    <div class="stat-card">
+        <div style="font-size: 2em;">✅</div>
+        <div class="num">6</div>
+        <div class="label">工作流步骤</div>
+    </div>
+</div>
+
+<!-- 6步工作流 -->
+<div class="workflow-section">
+    <h2>🔄 6步工作流</h2>
+    <div class="workflow-grid">
+        <div class="workflow-item">
+            <div class="step-circle">1</div>
+            <div class="step-name">🎯 选题</div>
+        </div>
+        <div class="workflow-item">
+            <div class="step-circle">2</div>
+            <div class="step-name">🔍 调研</div>
+        </div>
+        <div class="workflow-item">
+            <div class="step-circle">3</div>
+            <div class="step-name">📐 结构</div>
+        </div>
+        <div class="workflow-item">
+            <div class="step-circle">4</div>
+            <div class="step-name">✍️ 撰写</div>
+        </div>
+        <div class="workflow-item">
+            <div class="step-circle">5</div>
+            <div class="step-name">🔬 审核</div>
+        </div>
+        <div class="workflow-item">
+            <div class="step-circle">6</div>
+            <div class="step-name">📦 包装</div>
+        </div>
+    </div>
+</div>
+
+<!-- 选题方向卡片 -->
+<h2 class="section-heading">📋 选题知识库</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px;">
+    {% for cat in categories %}
+    <a href="/topic/{{ cat.id }}" style="text-decoration: none; color: inherit;">
+        <div class="cat-card">
+            <div class="icon">{{ cat.icon }}</div>
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.description }}</p>
+            <span class="badge">{{ cat.subtopics|length }} 个选题</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- 快速操作 -->
+<div style="text-align: center; margin-top: 20px;">
+    <a href="/articles" class="btn btn-secondary">📄 查看已生成文章</a>
+</div>
+{% endblock %}

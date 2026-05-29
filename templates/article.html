@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+    .article-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: start;
+    }
+    @media (max-width: 900px) {
+        .article-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+    /* 左侧工作流面板 */
+    .workflow-panel {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        position: sticky;
+        top: 90px;
+    }
+    .workflow-panel h3 {
+        color: #B87333;
+        font-size: 1em;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+    }
+    .workflow-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+    .workflow-step:hover {
+        background: rgba(212, 149, 106, 0.08);
+    }
+    .workflow-step .step-num {
+        width: 26px;
+        height: 26px;
+        min-width: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #E8A87C, #D4956A);
+        color: white;
+        font-size: 0.8em;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+    }
+    .workflow-step .step-text {
+        font-size: 0.88em;
+        color: #5A4A3A;
+        line-height: 1.5;
+    }
+    .workflow-step .step-text strong {
+        color: #8B6914;
+        display: block;
+        margin-bottom: 2px;
+    }
+    /* 右侧文章面板 */
+    .article-panel {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 32px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+    }
+    .article-header {
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+    }
+    .article-header h1 {
+        color: #8B6914;
+        font-size: 1.4em;
+        margin-bottom: 8px;
+    }
+    .article-meta {
+        color: #A09080;
+        font-size: 0.85em;
+    }
+    .article-content {
+        line-height: 1.9;
+        color: #4A3728;
+    }
+    .article-content h1 {
+        color: #B87333;
+        font-size: 1.3em;
+        margin: 20px 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+    }
+    .article-content h2 {
+        color: #C4956A;
+        font-size: 1.1em;
+        margin: 16px 0 8px;
+    }
+    .article-content h3 {
+        color: #D4A574;
+        font-size: 1em;
+        margin: 12px 0 6px;
+    }
+    .article-content p {
+        margin: 8px 0;
+        color: #5A4A3A;
+    }
+    .article-content ul, .article-content ol {
+        margin: 8px 0 8px 20px;
+        color: #5A4A3A;
+    }
+    .article-content li { margin: 4px 0; }
+    .article-content blockquote {
+        border-left: 3px solid #D4956A;
+        padding: 10px 15px;
+        color: #7A6A5A;
+        margin: 12px 0;
+        background: rgba(212, 149, 106, 0.06);
+        border-radius: 0 8px 8px 0;
+        font-size: 0.95em;
+    }
+    .article-content strong { color: #8B6914; }
+    .article-content code {
+        background: rgba(212, 163, 115, 0.12);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+        color: #B87333;
+    }
+    .article-content hr {
+        border: none;
+        border-top: 1px solid rgba(212, 163, 115, 0.2);
+        margin: 20px 0;
+    }
+    .article-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    .back-link {
+        text-decoration: none;
+        color: #D4956A;
+        display: inline-block;
+        margin-bottom: 15px;
+        font-size: 0.9em;
+        transition: color 0.3s;
+    }
+    .back-link:hover { color: #B87333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/articles" class="back-link">← 返回文章列表</a>
+
+<div class="article-actions">
+    <button class="btn" onclick="copyContent()">📋 复制全文</button>
+    <a href="/articles" class="btn btn-secondary">📄 文章列表</a>
+</div>
+
+<div class="article-layout">
+    <!-- 左侧：六步工作流 -->
+    <div class="workflow-panel">
+        <h3>🔄 六步工作流</h3>
+        <div class="workflow-step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+                <strong>选题</strong>
+                确定科普方向与具体话题
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+                <strong>调研</strong>
+                检索SWAN等权威研究数据
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+                <strong>结构</strong>
+                搭建文章框架与逻辑脉络
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">4</div>
+            <div class="step-text">
+                <strong>撰写</strong>
+                生成科普正文内容
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">5</div>
+            <div class="step-text">
+                <strong>审核</strong>
+                医学准确性核查
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">6</div>
+            <div class="step-text">
+                <strong>包装</strong>
+                排版优化与发布准备
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：文章内容 -->
+    <div class="article-panel">
+        <div class="article-content" id="articleContent">
+            {{ content|replace('\n', '<br>')|replace('# ', '<h1>')|replace('## ', '<h2>')|replace('### ', '<h3>')|safe }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+    function copyContent() {
+        const content = document.getElementById('articleContent').innerText;
+        navigator.clipboard.writeText(content).then(() => {
+            showToast('✅ 已复制到剪贴板！');
+        }).catch(() => {
+            const textarea = document.createElement('textarea');
+            textarea.value = content;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('✅ 已复制到剪贴板！');
+        });
+    }
+</script>
+{% endblock %}

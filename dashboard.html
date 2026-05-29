@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>围绝经期科普公众号 Agent 控制台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 1px solid #2a2a4a;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        header p { color: #888; font-size: 1.1em; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card .icon { font-size: 2.5em; margin-bottom: 10px; }
+        .stat-card .number { font-size: 2em; font-weight: bold; color: #ff6b9d; }
+        .stat-card .label { color: #888; margin-top: 5px; }
+
+        .section {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a4a;
+        }
+        .section h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .workflow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .step {
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            position: relative;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+        .step-title { font-weight: bold; margin-bottom: 5px; }
+        .step-desc { font-size: 0.85em; color: #888; }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .topic-card {
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2a2a4a;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .topic-card:hover {
+            border-color: #ff6b9d;
+            transform: translateY(-3px);
+        }
+        .topic-card .icon { font-size: 2em; margin-bottom: 10px; }
+        .topic-card h3 { margin-bottom: 8px; }
+        .topic-card p { font-size: 0.9em; color: #888; margin-bottom: 10px; }
+        .topic-card .count {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.3);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #4a4a6a, #3a3a5a);
+        }
+
+        .articles-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .article-item {
+            background: #0f0f1a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #2a2a4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .article-item:hover { border-color: #ff6b9d; }
+        .article-info { flex: 1; }
+        .article-title { font-weight: bold; margin-bottom: 5px; }
+        .article-meta { font-size: 0.85em; color: #888; }
+        .article-actions { display: flex; gap: 10px; }
+        .article-actions a {
+            color: #ff6b9d;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+        .article-actions a:hover { text-decoration: underline; }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            border-top: 1px solid #2a2a4a;
+            margin-top: 30px;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f1a; }
+        ::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff6b9d; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 围绝经期科普公众号 Agent</h1>
+            <p>基于 SWAN 研究数据的女性健康科普内容自动生成系统</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="icon">📚</div>
+                <div class="number" id="topicCount">9</div>
+                <div class="label">选题方向</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📝</div>
+                <div class="number" id="articleCount">0</div>
+                <div class="label">已生成文章</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🔍</div>
+                <div class="number">45+</div>
+                <div class="label">细分话题</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <div class="number">6</div>
+                <div class="label">工作流步骤</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚡ 快速操作</h2>
+            <div style="text-align: center; padding: 20px;">
+                <button class="btn" onclick="generateArticle()">🚀 立即生成文章</button>
+                <button class="btn btn-secondary" onclick="refreshArticles()">🔄 刷新文章列表</button>
+                <button class="btn btn-secondary" onclick="openOutputFolder()">📁 打开输出目录</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔄 6步工作流</h2>
+            <div class="workflow">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">🎯 选题</div>
+                    <div class="step-desc">从知识库选取选题</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">🔍 调研</div>
+                    <div class="step-desc">抓取SWAN数据</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">📐 结构</div>
+                    <div class="step-desc">规划文章结构</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">✍️ 撰写</div>
+                    <div class="step-desc">生成科普文章</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-title">🔬 审核</div>
+                    <div class="step-desc">医学事实核查</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <div class="step-title">📦 包装</div>
+                    <div class="step-desc">标题摘要封面</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 选题知识库</h2>
+            <div class="topics-grid" id="topicsGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📄 已生成文章</h2>
+            <div class="articles-list" id="articlesList">
+                <p style="text-align: center; color: #888; padding: 40px;">
+                    暂无文章，点击"立即生成文章"开始创作
+                </p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📖 使用说明</h2>
+            <div style="line-height: 2; color: #aaa;">
+                <h3 style="color: #ff6b9d; margin: 15px 0 10px;">命令行方式</h3>
+                <code style="background: #0f0f1a; padding: 15px; border-radius: 8px; display: block; margin: 10px 0;">
+                    python daily_health.py --now              # 立即生成<br>
+                    python daily_health.py --topic hot_flashes # 指定选题<br>
+                    python daily_health.py --list             # 查看选题<br>
+                    python daily_health.py --articles         # 查看文章
+                </code>
+
+                <h3 style="color: #ff6b9d; margin: 15px 0 10px;">一键启动</h3>
+                <p>双击 <code>run_agent.bat</code> 打开交互式菜单</p>
+
+                <h3 style="color: #ff6b9d; margin: 15px 0 10px;">定时自动</h3>
+                <code style="background: #0f0f1a; padding: 15px; border-radius: 8px; display: block; margin: 10px 0;">
+                    python daily_health.py --time 09:00  # 每天9点自动执行
+                </code>
+
+                <h3 style="color: #ff6b9d; margin: 15px 0 10px;">数据源</h3>
+                <p>所有内容基于 SWAN（Study of Women's Health Across the Nation）研究数据</p>
+                <p>官网: <a href="https://www.swanstudy.org" target="_blank" style="color: #ff6b9d;">swanstudy.org</a></p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🔬 围绝经期科普公众号 Agent | 数据来源: SWAN Research | 基于 Claude Code 构建</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">⚠️ 所有内容仅供科普参考，不构成医疗建议</p>
+        </div>
+    </div>
+
+    <script>
+        // 选题数据
+        const topics = [
+            { id: 'hot_flashes', name: '潮热与血管舒缩症状', icon: '🔥', desc: '约80%女性会经历潮热', count: 5 },
+            { id: 'sleep', name: '睡眠障碍', icon: '😴', desc: '40-50%存在睡眠问题', count: 5 },
+            { id: 'mood', name: '情绪与心理健康', icon: '🧠', desc: '抑郁焦虑发生率升高', count: 5 },
+            { id: 'heart', name: '心血管健康', icon: '❤️', desc: '绝经后心血管风险增加', count: 5 },
+            { id: 'bone', name: '骨密度与骨骼健康', icon: '🦴', desc: '骨量流失加速', count: 5 },
+            { id: 'cognitive', name: '认知功能', icon: '🧠', desc: '记忆力注意力变化', count: 5 },
+            { id: 'sexual_health', name: '性健康', icon: '💕', desc: '性欲下降阴道干涩', count: 5 },
+            { id: 'metabolism', name: '代谢与体重管理', icon: '⚖️', desc: '代谢下降体重增加', count: 5 },
+            { id: 'hormone_therapy', name: '激素治疗与替代方案', icon: '💊', desc: 'MHT利弊与替代选择', count: 5 }
+        ];
+
+        // 渲染选题卡片
+        function renderTopics() {
+            const grid = document.getElementById('topicsGrid');
+            grid.innerHTML = topics.map(t => `
+                <div class="topic-card" onclick="generateTopic('${t.id}')">
+                    <div class="icon">${t.icon}</div>
+                    <h3>${t.name}</h3>
+                    <p>${t.desc}</p>
+                    <span class="count">${t.count} 个选题</span>
+                </div>
+            `).join('');
+        }
+
+        // 生成文章
+        function generateArticle() {
+            alert('请在命令行中运行: python daily_health.py --now\n\n或双击 run_agent.bat 选择"立即生成"');
+        }
+
+        // 指定选题生成
+        function generateTopic(topicId) {
+            alert(`请在命令行中运行: python daily_health.py --now --topic ${topicId}\n\n或双击 run_agent.bat 选择"指定选题生成"`);
+        }
+
+        // 刷新文章列表
+        function refreshArticles() {
+            // 这里可以通过读取 output 目录来显示文章
+            // 由于浏览器安全限制，需要用户手动刷新
+            alert('文章列表需要手动刷新页面更新\n\n所有生成的文章保存在 output/ 目录中');
+        }
+
+        // 打开输出目录
+        function openOutputFolder() {
+            alert('输出目录位置: perimenopause-agent/output/\n\n请手动打开该文件夹查看生成的文章');
+        }
+
+        // 初始化
+        renderTopics();
+    </script>
+</body>
+</html>

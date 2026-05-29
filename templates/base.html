@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>围绝经期科普公众号 Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #FFF8F0 0%, #FFF5E6 50%, #FFEFD5 100%);
+            color: #4A3728;
+            min-height: 100vh;
+        }
+        nav {
+            background: rgba(255, 251, 245, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav .logo {
+            font-size: 1.3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #D4956A, #B87333);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        nav .nav-links a {
+            color: #8B7355;
+            text-decoration: none;
+            margin-left: 25px;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        nav .nav-links a:hover { color: #D4956A; }
+        nav .nav-links a.active { color: #D4956A; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px; }
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #E8A87C, #D4956A);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(212, 149, 106, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 149, 106, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #D4C5B0, #C4B5A0);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(212, 163, 115, 0.15);
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        }
+        .card:hover {
+            border-color: rgba(212, 149, 106, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(139, 115, 85, 0.12);
+        }
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #E8A87C, #D4956A);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            color: white;
+        }
+        .badge-easy { background: linear-gradient(135deg, #7CB342, #558B2F); }
+        .badge-medium { background: linear-gradient(135deg, #FFA726, #EF6C00); }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading.active { display: block; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid rgba(212, 163, 115, 0.2);
+            border-top: 4px solid #D4956A;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty { text-align: center; color: #A09080; padding: 60px 20px; }
+        .markdown-content { line-height: 1.8; }
+        .markdown-content h1 { color: #B87333; margin: 20px 0 10px; }
+        .markdown-content h2 { color: #C4956A; margin: 18px 0 8px; }
+        .markdown-content h3 { color: #D4A574; margin: 15px 0 8px; }
+        .markdown-content p { margin: 8px 0; }
+        .markdown-content ul, .markdown-content ol { margin: 8px 0 8px 25px; }
+        .markdown-content blockquote {
+            border-left: 3px solid #D4956A;
+            padding-left: 15px;
+            color: #8B7355;
+            margin: 10px 0;
+            background: rgba(212, 149, 106, 0.05);
+            padding: 10px 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.4s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast-success { background: linear-gradient(135deg, #7CB342, #558B2F); }
+        .toast-error { background: linear-gradient(135deg, #E57373, #C62828); }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #A09080;
+            border-top: 1px solid rgba(212, 163, 115, 0.15);
+            margin-top: 40px;
+        }
+        /* 装饰性太阳元素 */
+        .sun-glow {
+            position: fixed;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 200, 120, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+    {% block extra_style %}{% endblock %}
+</head>
+<body>
+    <div class="sun-glow"></div>
+    <nav>
+        <div class="logo">🌅 围绝经期科普 Agent</div>
+        <div class="nav-links">
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">🏠 首页</a>
+            <a href="/articles" class="{% if request.path == '/articles' %}active{% endif %}">📄 文章</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <footer>
+        <p>🌅 围绝经期科普公众号 Agent | 数据来源: SWAN Research | 基于 DeepSeek AI</p>
+        <p style="margin-top: 8px; font-size: 0.85em; color: #B0A090;">⚠️ 所有内容仅供科普参考，不构成医疗建议</p>
+    </footer>
+
+    <script>
+        function showToast(message, type='success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast toast-' + type + ' show';
+            setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        async function generateArticle(topicId, subtopicIndex) {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ 生成中...';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        topic_id: topicId,
+                        subtopic_index: subtopicIndex
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('✅ ' + data.message);
+                    setTimeout(() => { window.location.href = '/articles'; }, 2000);
+                } else {
+                    showToast('❌ ' + data.error, 'error');
+                }
+            } catch (error) {
+                showToast('❌ 网络错误: ' + error.message, 'error');
+            }
+
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    </script>
+    {% block extra_script %}{% endblock %}
+</body>
+</html>

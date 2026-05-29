@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>围绝经期科普公众号 Agent — 操作指南</title>
+    <style>
+        :root {
+            --bg: #0a0a1a;
+            --card: #12122a;
+            --card-hover: #1a1a3a;
+            --accent: #e8668a;
+            --accent2: #7c6df0;
+            --accent3: #4ecdc4;
+            --text: #e8e8f0;
+            --muted: #8888aa;
+            --border: #2a2a4a;
+            --glow: rgba(232, 102, 138, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            background: radial-gradient(ellipse at 30% 50%, rgba(124,109,240,0.15) 0%, transparent 60%),
+                        radial-gradient(ellipse at 70% 50%, rgba(232,102,138,0.12) 0%, transparent 60%);
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            background: rgba(232,102,138,0.15);
+            border: 1px solid rgba(232,102,138,0.3);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #e8668a, #7c6df0, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            position: relative;
+        }
+        .hero-stat {
+            text-align: center;
+        }
+        .hero-stat .num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .hero-stat .label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* Content */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .section {
+            margin-bottom: 5rem;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .section-title .emoji {
+            font-size: 2.2rem;
+        }
+        .section-sub {
+            color: var(--muted);
+            margin-bottom: 2.5rem;
+            font-size: 1.05rem;
+        }
+
+        /* Architecture Diagram */
+        .arch-diagram {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .arch-diagram::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 60%;
+            height: 200%;
+            background: radial-gradient(ellipse, rgba(124,109,240,0.06) 0%, transparent 70%);
+        }
+        .arch-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        .arch-box {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            min-width: 260px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .arch-box:hover {
+            transform: translateY(-3px);
+        }
+        .arch-box.python {
+            background: linear-gradient(135deg, rgba(78,205,196,0.2), rgba(78,205,196,0.05));
+            border: 1px solid rgba(78,205,196,0.3);
+            color: var(--accent3);
+        }
+        .arch-box.manager {
+            background: linear-gradient(135deg, rgba(124,109,240,0.2), rgba(124,109,240,0.05));
+            border: 1px solid rgba(124,109,240,0.3);
+            color: var(--accent2);
+            min-width: 340px;
+        }
+        .arch-box.writer {
+            background: linear-gradient(135deg, rgba(232,102,138,0.2), rgba(232,102,138,0.05));
+            border: 1px solid rgba(232,102,138,0.3);
+            color: var(--accent);
+        }
+        .arch-box.reviewer {
+            background: linear-gradient(135deg, rgba(255,193,7,0.2), rgba(255,193,7,0.05));
+            border: 1px solid rgba(255,193,7,0.3);
+            color: #ffc107;
+        }
+        .arch-box.output {
+            background: linear-gradient(135deg, rgba(76,175,80,0.2), rgba(76,175,80,0.05));
+            border: 1px solid rgba(76,175,80,0.3);
+            color: #4caf50;
+        }
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: var(--muted);
+        }
+        .arch-box .sub-label {
+            font-size: 0.75rem;
+            font-weight: 400;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+        .arch-box .tools {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+        }
+
+        /* Workflow Steps */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .step-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+        .step-card:nth-child(1)::before { background: linear-gradient(90deg, #e8668a, #7c6df0); }
+        .step-card:nth-child(2)::before { background: linear-gradient(90deg, #7c6df0, #4ecdc4); }
+        .step-card:nth-child(3)::before { background: linear-gradient(90deg, #4ecdc4, #ffc107); }
+        .step-card:nth-child(4)::before { background: linear-gradient(90deg, #ffc107, #ff7043); }
+        .step-card:nth-child(5)::before { background: linear-gradient(90deg, #ff7043, #e8668a); }
+        .step-card:nth-child(6)::before { background: linear-gradient(90deg, #e8668a, #4caf50); }
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .step-card:nth-child(1) .step-num { background: rgba(232,102,138,0.2); color: var(--accent); }
+        .step-card:nth-child(2) .step-num { background: rgba(124,109,240,0.2); color: var(--accent2); }
+        .step-card:nth-child(3) .step-num { background: rgba(78,205,196,0.2); color: var(--accent3); }
+        .step-card:nth-child(4) .step-num { background: rgba(255,193,7,0.2); color: #ffc107; }
+        .step-card:nth-child(5) .step-num { background: rgba(255,112,67,0.2); color: #ff7043; }
+        .step-card:nth-child(6) .step-num { background: rgba(76,175,80,0.2); color: #4caf50; }
+        .step-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .step-desc {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .step-cmd {
+            margin-top: 1rem;
+            padding: 0.6rem 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--accent3);
+            border: 1px solid var(--border);
+        }
+
+        /* Setup Guide */
+        .setup-timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+        .setup-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+        }
+        .setup-item {
+            position: relative;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .setup-item::before {
+            content: '';
+            position: absolute;
+            left: -2.35rem;
+            top: 1.8rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+        }
+        .setup-item:nth-child(2)::before { background: var(--accent2); }
+        .setup-item:nth-child(3)::before { background: var(--accent3); }
+        .setup-item:nth-child(4)::before { background: #ffc107; }
+        .setup-item:nth-child(5)::before { background: #4caf50; }
+        .setup-item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .setup-item p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .setup-item code {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: rgba(0,0,0,0.4);
+            border-radius: 4px;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.8rem;
+            color: var(--accent3);
+        }
+        .cmd-block {
+            margin-top: 0.75rem;
+            padding: 0.8rem 1rem;
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: #b8b8d0;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+        }
+        .cmd-block .comment { color: #6a6a8a; }
+        .cmd-block .cmd { color: var(--accent3); }
+
+        /* Topics Grid */
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+        .topic-chip {
+            padding: 1rem 1.2rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: default;
+        }
+        .topic-chip:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+        .topic-chip .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+        .topic-chip .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .topic-chip .id {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-family: monospace;
+        }
+
+        /* File Structure */
+        .file-tree {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.85rem;
+            line-height: 2;
+        }
+        .file-tree .folder { color: var(--accent3); }
+        .file-tree .file { color: var(--text); }
+        .file-tree .desc { color: var(--muted); font-family: -apple-system, sans-serif; font-size: 0.75rem; }
+
+        /* FAQ */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .faq-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .faq-q {
+            padding: 1.2rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        .faq-q:hover { background: var(--card-hover); }
+        .faq-q .arrow { transition: transform 0.3s; }
+        .faq-a {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s, padding 0.3s;
+            color: var(--muted);
+        }
+        .faq-item.open .faq-a {
+            max-height: 200px;
+            padding: 0 1.5rem 1.2rem;
+        }
+        .faq-item.open .faq-q .arrow { transform: rotate(180deg); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-stats { flex-direction: column; gap: 1rem; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .topics-grid { grid-template-columns: repeat(2, 1fr); }
+            .setup-timeline { padding-left: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+    <div class="hero-badge">🔬 基于 SWAN 研究数据</div>
+    <h1>围绝经期科普<br>公众号 Agent</h1>
+    <p>用 Claude Code 构建自动化内容生产流水线，从选题到成稿，6步完成一篇专业科普</p>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <div class="num">9</div>
+            <div class="label">选题方向</div>
+        </div>
+        <div class="hero-stat">
+            <div class="num">30+</div>
+            <div class="label">细分话题</div>
+        </div>
+        <div class="hero-stat">
+            <div class="num">6</div>
+            <div class="label">自动化步骤</div>
+        </div>
+        <div class="hero-stat">
+            <div class="num">7</div>
+            <div class="label">SWAN数据集</div>
+        </div>
+    </div>
+    <div class="scroll-hint">↓ 向下滚动查看完整指南</div>
+</section>
+
+<!-- ========== ARCHITECTURE ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">🏗️</span> Agent 架构
+    </div>
+    <div class="section-sub">主编-写手-审核 三层协作，每个角色各司其职</div>
+
+    <div class="arch-diagram">
+        <div class="arch-flow">
+            <div class="arch-box python">
+                🐍 Python 调度层 (daily_health.py)
+                <div class="sub-label">定时触发 / 手动执行 / 指定选题</div>
+            </div>
+            <div class="arch-arrow">│</div>
+            <div class="arch-box manager">
+                👑 Agent Manager（主编）
+                <div class="sub-label">Claude Code 主进程 — 搜索选题、调研、分派任务</div>
+                <div class="tools">WebSearch · WebFetch · Read · Write</div>
+            </div>
+            <div class="arch-arrow">├──────────┐</div>
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                <div class="arch-box writer">
+                    ✍️ Writer（科普写手）
+                    <div class="sub-label">基于SWAN数据撰写科普文章</div>
+                    <div class="tools">WebFetch · Read</div>
+                </div>
+                <div class="arch-box reviewer">
+                    🔬 Reviewer（医学审核）
+                    <div class="sub-label">事实核查 + 可读性优化</div>
+                    <div class="tools">Read · WebSearch</div>
+                </div>
+            </div>
+            <div class="arch-arrow">│</div>
+            <div class="arch-box output">
+                📄 output/ 目录
+                <div class="sub-label">YYYY-MM-DD-{topic_id}.md</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== WORKFLOW ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">⚙️</span> 6步工作流
+    </div>
+    <div class="section-sub">从选题到成稿，全自动完成</div>
+
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-title">🎯 Topic 选题</div>
+            <div class="step-desc">从知识库中选取当期选题方向和具体题目，或由 AI 根据热点自动生成新选题</div>
+            <div class="step-cmd">python daily_health.py --topic hot_flashes</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-title">🔍 Research 调研</div>
+            <div class="step-desc">自动访问 SWAN 数据源和中文医学资料，提取关键数据和研究发现</div>
+            <div class="step-cmd">WebFetch → swanstudy.org</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-title">📐 Structure 结构</div>
+            <div class="step-desc">规划适合移动端阅读的科普文章结构：场景代入→科普核心→行动建议</div>
+            <div class="step-cmd">Hook → Body → Tips</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-title">✍️ Write 撰写</div>
+            <div class="step-desc">Writer Agent 按风格指南撰写，术语白话化、数据场景化、有温度</div>
+            <div class="step-cmd">claude → writer.md</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">5</div>
+            <div class="step-title">🔬 Review 审核</div>
+            <div class="step-desc">Reviewer Agent 进行医学事实核查、安全性检查、可读性评估</div>
+            <div class="step-cmd">claude → reviewer.md</div>
+        </div>
+        <div class="step-card">
+            <div class="step-num">6</div>
+            <div class="step-title">📦 Package 包装</div>
+            <div class="step-desc">生成3个备选标题、封面图提示词、50字摘要，保存到 output/</div>
+            <div class="step-cmd">output/2026-05-28-hot_flashes.md</div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== SETUP ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">🛠️</span> 搭建步骤
+    </div>
+    <div class="section-sub">从零开始，5步完成 Agent 部署</div>
+
+    <div class="setup-timeline">
+        <div class="setup-item">
+            <h3>① 安装 Claude Code CLI</h3>
+            <p>你已经安装好了 Claude Code（✅ 跳过此步）。如需重新安装：</p>
+            <div class="cmd-block">
+                <span class="comment"># 安装 Claude Code</span><br>
+                <span class="cmd">npm install -g @anthropic-ai/claude-code</span><br><br>
+                <span class="comment"># 验证安装</span><br>
+                <span class="cmd">claude --version</span>
+            </div>
+        </div>
+
+        <div class="setup-item">
+            <h3>② 进入项目目录</h3>
+            <p>所有文件已经生成在桌面的 <code>perimenopause-agent</code> 目录中。打开终端进入该目录：</p>
+            <div class="cmd-block">
+                <span class="cmd">cd C:\Users\Aa317\Desktop\perimenopause-agent</span>
+            </div>
+        </div>
+
+        <div class="setup-item">
+            <h3>③ 启动 Claude Code 并初始化项目</h3>
+            <p>在项目目录下启动 Claude Code，它会自动读取 <code>CLAUDE.md</code> 配置：</p>
+            <div class="cmd-block">
+                <span class="comment"># 进入项目目录后启动 Claude Code</span><br>
+                <span class="cmd">claude</span><br><br>
+                <span class="comment"># Claude Code 会自动读取 CLAUDE.md 作为项目配置</span><br>
+                <span class="comment"># 你可以直接给 Claude 下达任务</span>
+            </div>
+        </div>
+
+        <div class="setup-item">
+            <h3>④ 运行 Agent 生成文章</h3>
+            <p>有两种方式运行 Agent：</p>
+            <div class="cmd-block">
+                <span class="comment"># 方式A：直接在 Claude Code 对话中下指令</span><br>
+                <span class="comment"># 在 claude 对话框中输入：</span><br>
+                <span class="cmd">请根据知识库中 hot_flashes 方向，帮我生成一篇围绝经期潮热科普文章</span><br><br>
+                <span class="comment"># 方式B：使用 Python 脚本调度</span><br>
+                <span class="cmd">python daily_health.py --now</span><br>
+                <span class="cmd">python daily_health.py --now --topic bone</span><br>
+                <span class="cmd">python daily_health.py --list</span><br><br>
+                <span class="comment"># 方式C：定时调度（需安装 schedule 库）</span><br>
+                <span class="cmd">pip install schedule</span><br>
+                <span class="cmd">python daily_health.py --time 09:00</span>
+            </div>
+        </div>
+
+        <div class="setup-item">
+            <h3>⑤ 审核并发布到公众号</h3>
+            <p>Agent 生成的文章在 <code>output/</code> 目录中。请人工审核后发布：</p>
+            <div class="cmd-block">
+                <span class="comment"># 查看生成的文章</span><br>
+                <span class="cmd">dir output\</span><br><br>
+                <span class="comment"># 用编辑器打开审核</span><br>
+                <span class="cmd">code output\2026-05-28-hot_flashes.md</span><br><br>
+                <span class="comment"># 复制内容到微信公众号后台发布</span><br>
+                <span class="comment"># ⚠️ 必须人工审核，不可直接发布！</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== TOPICS ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">📋</span> 9大选题方向
+    </div>
+    <div class="section-sub">基于 SWAN 研究数据，覆盖围绝经期核心健康议题</div>
+
+    <div class="topics-grid">
+        <div class="topic-chip">
+            <div class="icon">🔥</div>
+            <div class="name">潮热与血管舒缩</div>
+            <div class="id">hot_flashes</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">😴</div>
+            <div class="name">睡眠障碍</div>
+            <div class="id">sleep</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">😔</div>
+            <div class="name">情绪与心理健康</div>
+            <div class="id">mood</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">❤️</div>
+            <div class="name">心血管健康</div>
+            <div class="id">cardiovascular</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">🦴</div>
+            <div class="name">骨密度与骨骼健康</div>
+            <div class="id">bone</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">🧠</div>
+            <div class="name">认知变化</div>
+            <div class="id">cognition</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">💕</div>
+            <div class="name">性健康与亲密关系</div>
+            <div class="id">sexual_health</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">⚖️</div>
+            <div class="name">体型与代谢变化</div>
+            <div class="id">body_changes</div>
+        </div>
+        <div class="topic-chip">
+            <div class="icon">💊</div>
+            <div class="name">激素治疗认知</div>
+            <div class="id">hormone_therapy</div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FILES ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">📁</span> 项目文件结构
+    </div>
+    <div class="section-sub">所有文件已生成在桌面 perimenopause-agent 目录</div>
+
+    <div class="file-tree">
+        <span class="folder">perimenopause-agent/</span><br>
+        ├── <span class="file">CLAUDE.md</span> <span class="desc">← 项目主配置（Claude Code自动读取）</span><br>
+        ├── <span class="file">daily_health.py</span> <span class="desc">← Python调度脚本</span><br>
+        ├── <span class="folder">.claude/</span><br>
+        │   ├── <span class="folder">agents/</span><br>
+        │   │   ├── <span class="file">writer.md</span> <span class="desc">← 科普写手Agent配置</span><br>
+        │   │   └── <span class="file">reviewer.md</span> <span class="desc">← 医学审核Agent配置</span><br>
+        │   └── <span class="folder">skills/</span> <span class="desc">← 扩展技能目录</span><br>
+        ├── <span class="folder">data/</span><br>
+        │   └── <span class="file">topic_knowledge.json</span> <span class="desc">← 选题知识库</span><br>
+        └── <span class="folder">output/</span> <span class="desc">← 生成的文章输出目录</span>
+    </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">❓</span> 常见问题
+    </div>
+
+    <div class="faq-list">
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">
+                Claude Code 怎么使用 Agent？
+                <span class="arrow">▼</span>
+            </div>
+            <div class="faq-a">
+                Claude Code 会自动读取 .claude/agents/ 目录下的 .md 文件作为 Sub Agent 配置。你在对话中可以说"让 Writer Agent 帮我写一篇文章"，Claude Code 就会按照 writer.md 中定义的角色和流程来执行。
+            </div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">
+                SWAN 数据需要下载吗？怎么获取？
+                <span class="arrow">▼</span>
+            </div>
+            <div class="faq-a">
+                不需要下载原始数据集！Agent 使用 WebFetch 工具直接访问 SWAN 研究网站获取已发表的研究发现和结论。如果你需要原始数据做深度分析，可以在 icpsr.umich.edu 注册账户后下载。
+            </div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">
+                生成的文章可以直接发布吗？
+                <span class="arrow">▼</span>
+            </div>
+            <div class="faq-a">
+                ⚠️ 不建议直接发布！Agent 生成的文章必须经过人工审核，特别是医学内容的准确性。Reviewer Agent 会做初步审核，但最终的发布决定权在你。建议：1) 检查数据引用是否准确；2) 确认不涉及具体药物推荐；3) 根据你的读者反馈调整风格。
+            </div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">
+                怎么自动发布到微信公众号？
+                <span class="arrow">▼</span>
+            </div>
+            <div class="faq-a">
+                方案一：安装 wenyan-mcp 工具，Agent 可以直接将文章推送到公众号草稿箱（推荐）。方案二：使用 WeChat Official Account Automation Workflow 技能。方案三：手动复制 Markdown 内容到公众号后台编辑器。注意：即使是自动化推送，也只会发到草稿箱，需人工确认后发布。
+            </div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">
+                可以加入中文医学资料吗？
+                <span class="arrow">▼</span>
+            </div>
+            <div class="faq-a">
+                可以！Writer Agent 在调研阶段会同时搜索中文医学资料作为补充。你也可以在 data/topic_knowledge.json 中添加更多中文参考链接。SWAN 数据作为核心科学依据，中文资料帮助本地化表达和补充中国读者关注的内容。
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== NEXT STEPS ========== -->
+<section class="container section">
+    <div class="section-title">
+        <span class="emoji">🚀</span> 你现在就可以做的事
+    </div>
+    <div class="section-sub">5分钟快速上手</div>
+
+    <div class="cmd-block" style="font-size: 0.9rem; line-height: 2.2;">
+        <span class="comment"># 1. 打开终端，进入项目目录</span><br>
+        <span class="cmd">cd C:\Users\Aa317\Desktop\perimenopause-agent</span><br><br>
+        <span class="comment"># 2. 启动 Claude Code</span><br>
+        <span class="cmd">claude</span><br><br>
+        <span class="comment"># 3. 在对话中输入以下指令，让Agent开始工作</span><br>
+        <span style="color: var(--accent);">请根据知识库中 hot_flashes 方向的第一子选题，帮我生成一篇围绝经期潮热科普文章。按照 writer.md 的流程执行，然后让 reviewer.md 审核一次。最终保存到 output/ 目录。</span><br><br>
+        <span class="comment"># 4. 等待3-5分钟，文章就生成好了！</span><br>
+        <span class="comment"># 5. 打开 output/ 目录查看结果</span><br>
+        <span class="cmd">code output\</span>
+    </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <p>🔬 数据来源：<a href="https://www.swanstudy.org/swan-research/" target="_blank">SWAN Study</a> · <a href="https://www.icpsr.umich.edu/web/NACDA/cms/129" target="_blank">NACDA/ICPSR</a></p>
+    <p style="margin-top: 0.5rem;">🤖 Powered by Claude Code · 围绝经期科普公众号 Agent v1.0</p>
+</footer>
+
+</body>
+</html>

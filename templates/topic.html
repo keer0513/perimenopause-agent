@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+    .back-link {
+        text-decoration: none;
+        color: #D4956A;
+        display: inline-block;
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        transition: color 0.3s;
+    }
+    .back-link:hover { color: #B87333; }
+    .topic-hero {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 28px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        margin-bottom: 25px;
+    }
+    .topic-hero .icon {
+        font-size: 2.5em;
+    }
+    .topic-hero h1 {
+        font-size: 1.4em;
+        background: linear-gradient(135deg, #D4956A, #B87333);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .topic-hero p {
+        color: #8B7355;
+        margin-top: 5px;
+        font-size: 0.95em;
+    }
+    .keyword-tag {
+        display: inline-block;
+        background: rgba(212, 163, 115, 0.12);
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        margin: 2px;
+        color: #8B7355;
+    }
+    .swan-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        margin-bottom: 25px;
+        border-left: 3px solid #D4956A;
+    }
+    .swan-card h3 {
+        color: #B87333;
+        margin-bottom: 10px;
+        font-size: 1em;
+    }
+    .swan-card p {
+        color: #7A6A5A;
+        line-height: 1.8;
+        font-size: 0.95em;
+    }
+    .subtopic-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 22px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        margin-bottom: 15px;
+        transition: all 0.3s;
+    }
+    .subtopic-card:hover {
+        border-color: rgba(212, 149, 106, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(139, 115, 85, 0.12);
+    }
+    .subtopic-card h3 {
+        color: #8B6914;
+        font-size: 1.05em;
+        margin-bottom: 8px;
+    }
+    .subtopic-card .angle {
+        color: #7A6A5A;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+    }
+    .subtopic-card .swan-snippet {
+        color: #A09080;
+        font-size: 0.85em;
+    }
+    .section-title {
+        color: #8B6914;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+    }
+    .gen-panel {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        border: 1px solid rgba(212, 163, 115, 0.15);
+        box-shadow: 0 4px 20px rgba(139, 115, 85, 0.08);
+        text-align: center;
+    }
+    .gen-panel h3 {
+        color: #B87333;
+        margin-bottom: 10px;
+    }
+    .gen-panel p {
+        color: #A09080;
+        margin-top: 10px;
+        font-size: 0.9em;
+    }
+    .workflow-mini {
+        margin-top: 20px;
+        color: #A09080;
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← 返回首页</a>
+
+<!-- 选题方向标题 -->
+<div class="topic-hero">
+    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+        <span class="icon">{{ category.icon }}</span>
+        <div>
+            <h1>{{ category.name }}</h1>
+            <p>{{ category.description }}</p>
+        </div>
+    </div>
+    <div style="margin-top: 10px;">
+        <span style="color: #A09080; font-size: 0.9em;">关键词：</span>
+        {% for kw in category.keywords[:6] %}
+        <span class="keyword-tag">{{ kw }}</span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- SWAN研究发现 -->
+<div class="swan-card">
+    <h3>📊 SWAN 研究发现</h3>
+    <p>{{ category.swan_findings }}</p>
+</div>
+
+<!-- 子话题列表 -->
+<h2 class="section-title">📝 可选话题（{{ category.subtopics|length }}个）</h2>
+
+{% for subtopic in category.subtopics %}
+<div class="subtopic-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px;">
+            <h3>{{ subtopic.title }}</h3>
+            <p class="angle">
+                <strong>切入角度：</strong>{{ subtopic.angle }}
+            </p>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <span class="badge {% if subtopic.difficulty == '入门' %}badge-easy{% else %}badge-medium{% endif %}">
+                    {{ subtopic.difficulty }}
+                </span>
+                <span class="swan-snippet">📌 {{ subtopic.swan_data[:50] }}...</span>
+            </div>
+        </div>
+        <button class="btn" onclick="generateArticle('{{ topic_id }}', {{ loop.index0 }})">
+            🚀 生成文章
+        </button>
+    </div>
+</div>
+{% endfor %}
+
+<!-- 生成进度 -->
+<div id="generating" class="gen-panel" style="display: none; margin-top: 20px;">
+    <div class="spinner" style="margin: 0 auto 15px;"></div>
+    <h3>🚀 正在生成文章...</h3>
+    <p>DeepSeek AI 正在创作中，预计需要 30-60 秒</p>
+    <p style="font-size: 0.85em;">⏱️ 请耐心等待，不要刷新页面或关闭窗口</p>
+    <div class="workflow-mini">
+        <p>1️⃣ 选题 → 2️⃣ 调研 → 3️⃣ 结构 → 4️⃣ 撰写 → 5️⃣ 审核 → 6️⃣ 包装</p>
+    </div>
+</div>
+
+<!-- 生成结果 -->
+<div id="gen-result" style="display: none; margin-top: 20px;">
+    <div class="gen-panel" id="gen-result-summary">
+        <h3 id="gen-result-title"></h3>
+        <p id="gen-result-msg" style="margin-top: 10px;"></p>
+    </div>
+    <div id="gen-article-content" style="display: none; margin-top: 15px;">
+        <div class="card" style="padding: 30px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #B87333; font-size: 1.1em;">📄 生成内容</h3>
+                <button class="btn" style="font-size: 0.85em; padding: 6px 16px;" onclick="copyArticle()">📋 复制全文</button>
+            </div>
+            <div id="article-markdown" class="markdown-content" style="max-height: 600px; overflow-y: auto; padding-right: 10px;"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    let lastArticleContent = '';
+
+    const origGenerate = generateArticle;
+    generateArticle = async function(topicId, subtopicIndex) {
+        const btn = event.target;
+        const originalText = btn.textContent;
+        const genDiv = document.getElementById('generating');
+
+        btn.disabled = true;
+        btn.textContent = '⏳ 生成中...';
+        genDiv.style.display = 'block';
+        genDiv.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('gen-result').style.display = 'none';
+        document.getElementById('gen-article-content').style.display = 'none';
+
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 600000);
+
+            const response = await fetch('/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    topic_id: topicId,
+                    subtopic_index: subtopicIndex
+                }),
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+
+            const data = await response.json();
+
+            if (data.success) {
+                showToast('✅ ' + data.message);
+                document.getElementById('gen-result-title').textContent = '🎉 文章生成成功！';
+                document.getElementById('gen-result-msg').textContent = data.message;
+                document.getElementById('gen-result').style.display = 'block';
+
+                // 展示文章内容
+                if (data.content) {
+                    lastArticleContent = data.content;
+                    const articleDiv = document.getElementById('gen-article-content');
+                    const markdownDiv = document.getElementById('article-markdown');
+                    markdownDiv.innerHTML = marked.parse(data.content);
+                    articleDiv.style.display = 'block';
+                }
+
+                document.getElementById('gen-result').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showToast('❌ ' + data.error, 'error');
+                document.getElementById('gen-result-title').textContent = '⚠️ 生成失败';
+                document.getElementById('gen-result-msg').textContent = data.error;
+                document.getElementById('gen-result').style.display = 'block';
+                document.getElementById('gen-article-content').style.display = 'none';
+            }
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                showToast('⏱️ 生成超时，请重试', 'error');
+            } else {
+                showToast('❌ 网络错误: ' + error.message, 'error');
+            }
+        }
+
+        btn.disabled = false;
+        btn.textContent = originalText;
+        genDiv.style.display = 'none';
+    };
+
+    function copyArticle() {
+        if (lastArticleContent) {
+            navigator.clipboard.writeText(lastArticleContent).then(() => {
+                showToast('📋 已复制到剪贴板');
+            }).catch(() => {
+                // fallback
+                const ta = document.createElement('textarea');
+                ta.value = lastArticleContent;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('📋 已复制到剪贴板');
+            });
+        }
+    }
+</script>
+{% endblock %}
